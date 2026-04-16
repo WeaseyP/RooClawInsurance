@@ -1,0 +1,45 @@
+@startuml
+!theme plain
+title Project Scout-AU: System Architecture
+
+actor "User" as user
+
+box "Local Environment" #LightCyan
+    participant "Next.js Dashboard\n(Master Profile UI)" as ui
+    database "Local SQLite DB" as db
+    participant "OpenClaw Orchestrator\n(Agentic Gateway)" as orchestrator
+    participant "Comparison Engine\n(True Value Logic)" as comparison
+end box
+
+box "Agent Execution Sandbox" #LightYellow
+    participant "au_insurance_scout\n(OpenClaw Skill)" as skill
+    participant "Hybrid Scraper\n(WebMCP / Playwright)" as scraper
+end box
+
+box "External Services" #LightGray
+    participant "Provider Portals\n(AAMI, Youi, etc.)" as providers
+    participant "Email Delivery\n(SMTP Server)" as email
+end box
+
+user -> ui : Enter House/Car Telemetry\n(Master Form)
+ui -> db : Save Profile Data (JSON Schema)
+user -> ui : Initiate Quote Search
+ui -> orchestrator : Trigger 'Scout-AU' Search Job
+orchestrator -> db : Retrieve Master Profile Data
+orchestrator -> skill : Load au_insurance_scout skill with Context
+skill -> scraper : Dispatch execute_quote_search(profile_data)
+
+loop For each Provider URL
+    scraper -> providers : Probe for WebMCP / Fallback to AOM Automation
+    providers --> scraper : Return Base Premium & Bonus Details
+    scraper --> skill : Return Extracted Data
+end
+
+skill -> comparison : Pass Raw Quotes to Comparison Engine
+comparison -> comparison : Calculate 'True Value'\n(Premium - Bonuses/Loyalty Points)
+comparison --> orchestrator : Return Ranked Results
+orchestrator -> ui : Stream 'Live Quote Feed' Updates
+orchestrator -> email : Format Results and Dispatch via SMTP
+email --> user : Receive Final Quotation Report
+
+@enduml
