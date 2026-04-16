@@ -1,0 +1,7 @@
+# Playwright for hybrid AOM/Visual scraping fallback
+playwright>=1.42.0
+
+# General dependencies
+requests>=2.31.0
+pydantic>=2.6.0
+python-dotenv>=1.0.1
